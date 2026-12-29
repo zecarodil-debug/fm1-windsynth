@@ -366,6 +366,21 @@ static void button(int b)
     }
 }
 
+/* a preset picked (the PRESET knob, or a program change): load it and name it */
+static void pick_preset(int s)
+{
+    char t[4];
+    const char *title;
+    preset_load(s);
+    mark_dirty();
+    preset_name(s, t);
+    title = preset_title(s);                /* a factory preset: "P06", "Truth" */
+    if (title)
+        say(t, title);
+    else
+        say("PRESET", t);
+}
+
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
@@ -427,17 +442,14 @@ static void input(void)
             ui.save_slot = (uint8_t)s;
             save_ask(1);
         } else if (s != proj.preset) {
-            char t[4];
-            const char *title;
-            preset_load(s);
-            mark_dirty();
-            preset_name(s, t);
-            title = preset_title(s);                /* a factory preset: "P06", "Truth" */
-            if (title)
-                say(t, title);
-            else
-                say("PRESET", t);
+            pick_preset(s);
         }
+    }
+    {   /* program change 0..63: presets 1..64. The one already loaded is left alone (edits kept), and
+         * while a question is on screen it's dropped */
+        int s = wc_take_program();
+        if (s >= 0 && s < NPRESETS && s != proj.preset && !ui.save_ask && !ui.reset_ask)
+            pick_preset(s);
     }
     if ((e = plat_enc(EN_ALGO)) != 0) {             /* the engine */
         knob_set(P_ENGINE, proj.par[P_ENGINE] + (e > 0 ? 1 : -1));

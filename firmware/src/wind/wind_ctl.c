@@ -272,6 +272,20 @@ static void cc(uint32_t n, uint32_t v)
     }
 }
 
+/* written by wc_midi (audio interrupt), read by the UI: a count in the top bits, the program below, so
+ * the two never write the same word */
+static volatile uint32_t prog_in;
+static uint32_t prog_taken;
+
+int wc_take_program(void)
+{
+    uint32_t v = prog_in;
+    if (v == prog_taken)
+        return -1;
+    prog_taken = v;
+    return (int)(v & 0x7Fu);
+}
+
 void wc_midi(uint32_t st, uint32_t d1, uint32_t d2)
 {
     uint32_t type = st & 0xF0u;
@@ -293,6 +307,7 @@ void wc_midi(uint32_t st, uint32_t d1, uint32_t d2)
         break;
     case 0x80u: note_off((int)d1); break;
     case 0xB0u: cc(d1, d2); break;
+    case 0xC0u: prog_in = ((prog_in >> 8) + 1u) << 8 | d1; break;
     case 0xD0u:
         w.pressure = (float)d1 * (1.0f / 127.0f);
         if (wc_cfg.breath_src == WC_SRC_AT) {

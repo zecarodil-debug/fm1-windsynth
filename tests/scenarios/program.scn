@@ -1,0 +1,23 @@
+# program change picks the preset: program 0..63 is preset 1..64
+wait 500
+expect preset 1
+midi C0 05 00
+wait 100
+expect preset 6
+midi C3 00 00
+wait 100
+expect preset 1
+# out of range: ignored
+midi C0 40 00
+wait 100
+expect preset 1
+# the preset already loaded keeps its edits
+turn K1 3
+wait 200
+expect edited 1
+midi C0 00 00
+wait 100
+expect edited 1
+midi C0 3F 00
+wait 100
+expect preset 64

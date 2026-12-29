@@ -74,6 +74,8 @@ void wc_reset(void);                   /* nothing held, nothing bent (wc_cfg kep
 /* one MIDI channel message: status byte and two data bytes (realtime and system: ignored) */
 void wc_midi(uint32_t st, uint32_t d1, uint32_t d2);
 void wc_key(int note, int on);         /* a panel key: its MIDI note, down or up */
+/* a program change heard since the last call: 0..127, or -1 (from the UI; the latest one wins) */
+int wc_take_program(void);
 /* the source a controller seems to send its breath on when it isn't the one chosen (src): a CC 0..127,
  * WC_SRC_AT, or -1 (none: the chosen source is coming, or nothing else is streaming) */
 int wc_breath_hint(const wc_mon_t *m, uint32_t src);
